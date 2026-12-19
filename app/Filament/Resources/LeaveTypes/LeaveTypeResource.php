@@ -23,7 +23,7 @@ class LeaveTypeResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Master Data';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $modelLabel = 'Jenis Izin & Cuti';
 

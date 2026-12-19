@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\ApprovalStatus;
+use App\Models\Department;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Database\Eloquent\Builder;
+
+/** Komponen tabel yang dipakai bersama oleh "Izin & Cuti" dan "Laporan Cuti". */
+class LeaveTable
+{
+    public static function statusColor(mixed $state): string
+    {
+        return match ($state) {
+            ApprovalStatus::Approved => 'success',
+            ApprovalStatus::Rejected => 'danger',
+            default => 'warning',
+        };
+    }
+
+    public static function columns(): array
+    {
+        return [
+            TextColumn::make('employee.full_name')->label('Karyawan')->searchable()->sortable(),
+            TextColumn::make('employee.department.name')->label('Divisi')->toggleable(),
+            TextColumn::make('leaveType.name')->label('Jenis')->searchable(),
+            TextColumn::make('start_date')->label('Mulai')->date('d M Y')->sortable(),
+            TextColumn::make('end_date')->label('Selesai')->date('d M Y')->sortable(),
+            TextColumn::make('total_days')->label('Hari')->suffix(' hari'),
+            TextColumn::make('status')->label('Status')->badge()->color(fn ($state) => self::statusColor($state)),
+            TextColumn::make('created_at')->label('Diajukan')->dateTime('d M Y H:i')->sortable()->toggleable(),
+            TextColumn::make('processed_at')->label('Diproses')->dateTime('d M Y H:i')->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
+        ];
+    }
+
+    public static function filters(): array
+    {
+        return [
+            SelectFilter::make('employee_id')->label('Karyawan')->relationship('employee', 'full_name')->searchable()->preload(),
+            SelectFilter::make('status')->label('Status')->options(ApprovalStatus::class),
+            SelectFilter::make('leave_type_id')->label('Jenis Izin / Cuti')->relationship('leaveType', 'name')->searchable()->preload(),
+            SelectFilter::make('department')->label('Divisi')
+                ->options(fn (): array => Department::query()->orderBy('name')->pluck('name', 'id')->all())
+                ->query(fn (Builder $q, array $data): Builder => filled($data['value'] ?? null)
+                    ? $q->whereHas('employee', fn ($e) => $e->where('department_id', $data['value'])) : $q),
+            Filter::make('periode')->label('Periode')
+                ->schema([
+                    DatePicker::make('dari')->label('Dari tanggal')->native(false),
+                    DatePicker::make('sampai')->label('Sampai tanggal')->native(false),
+                ])
+                ->query(fn (Builder $q, array $data): Builder => $q
+                    ->when($data['dari'] ?? null, fn ($q, $d) => $q->whereDate('end_date', '>=', $d))
+                    ->when($data['sampai'] ?? null, fn ($q, $d) => $q->whereDate('start_date', '<=', $d))),
+        ];
+    }
+
+    public static function timelineAction(): Action
+    {
+        return Action::make('riwayat')
+            ->label('Riwayat Approval')
+            ->icon('heroicon-o-clock')
+            ->modalHeading('Riwayat Pengajuan')
+            ->modalContent(fn ($record) => view('filament.leave-timeline', ['record' => $record->load(['employee', 'leaveType', 'approvalLogs.approver'])]))
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Tutup');
+    }
+}

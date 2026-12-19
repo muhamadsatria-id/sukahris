@@ -19,17 +19,17 @@ class BankResource extends Resource
 {
     protected static ?string $model = Bank::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
     protected static string|UnitEnum|null $navigationGroup = 'Master Data';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'Bank';
 
-    protected static ?string $pluralModelLabel = 'Master Bank';
+    protected static ?string $pluralModelLabel = 'Bank';
 
-    protected static ?string $navigationLabel = 'Master Bank';
+    protected static ?string $navigationLabel = 'Bank';
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -41,6 +41,11 @@ class BankResource extends Resource
     public static function table(Table $table): Table
     {
         return BanksTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [];
     }
 
     public static function getPages(): array

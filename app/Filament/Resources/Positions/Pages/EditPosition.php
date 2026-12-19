@@ -16,4 +16,9 @@ class EditPosition extends EditRecord
             DeleteAction::make(),
         ];
     }
+
+    protected function getSavedNotificationTitle(): ?string
+    {
+        return 'Perubahan berhasil disimpan';
+    }
 }

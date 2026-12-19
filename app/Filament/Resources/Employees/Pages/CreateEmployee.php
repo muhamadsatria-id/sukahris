@@ -16,6 +16,6 @@ class CreateEmployee extends CreateRecord
 
     protected function getCreatedNotificationTitle(): ?string
     {
-        return 'Karyawan berhasil ditambahkan';
+        return 'Data berhasil ditambahkan';
     }
 }

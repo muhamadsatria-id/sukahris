@@ -3,14 +3,10 @@
 namespace App\Models;
 
 use App\Enums\AttendanceMode;
-use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Enums\MaritalStatus;
 use App\Enums\Role;
 use App\Enums\SalaryType;
-use Database\Factories\EmployeeFactory;
-use Filament\Panel;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -19,18 +15,24 @@ use Laravel\Sanctum\HasApiTokens;
 
 /**
  * Employee = akun login sekaligus data karyawan.
- *
- * Setelah Filament terpasang, tambahkan `implements \Filament\Models\Contracts\FilamentUser`
- * pada class ini (method canAccessPanel() di bawah sudah disiapkan).
  */
-class Employee extends Authenticatable
+class Employee extends Authenticatable implements \Filament\Models\Contracts\FilamentUser
 {
-    /** @use HasFactory<EmployeeFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, Notifiable;
 
     protected $guarded = [];
 
     protected $hidden = ['password', 'remember_token'];
+
+    protected static function booted(): void
+    {
+        // Jika WhatsApp = nomor HP, salin otomatis.
+        static::saving(function (self $employee) {
+            if ($employee->whatsapp_same_as_phone) {
+                $employee->whatsapp = $employee->phone;
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -39,11 +41,11 @@ class Employee extends Authenticatable
             'role' => Role::class,
             'is_active' => 'boolean',
             'is_approver' => 'boolean',
+            'whatsapp_same_as_phone' => 'boolean',
             'mobile_menu_overrides' => 'array',
             'gender' => Gender::class,
             'marital_status' => MaritalStatus::class,
             'birth_date' => 'date',
-            'employment_status' => EmploymentStatus::class,
             'attendance_mode' => AttendanceMode::class,
             'join_date' => 'date',
             'contract_end_date' => 'date',
@@ -51,54 +53,35 @@ class Employee extends Authenticatable
             'annual_leave_quota' => 'decimal:1',
             'salary_type' => SalaryType::class,
             'salary_amount' => 'decimal:2',
-            'whatsapp_same_as_phone' => 'boolean',
         ];
     }
 
     // --- Filament
-    protected static function booted(): void
-    {
-        static::saving(function (self $employee): void {
-            if (blank($employee->nip)) {
-                $employee->nip = null;
-            }
-
-            if ($employee->whatsapp_same_as_phone) {
-                $employee->whatsapp_number = $employee->phone;
-            }
-
-            if (blank($employee->employment_status_id)) {
-                return;
-            }
-
-            $status = $employee->relationLoaded('employeeStatus')
-                ? $employee->employeeStatus
-                : EmployeeStatus::query()->find($employee->employment_status_id);
-
-            $legacyMap = [
-                'Tetap' => EmploymentStatus::Permanent,
-                'Kontrak' => EmploymentStatus::Contract,
-                'Probation' => EmploymentStatus::Probation,
-                'Harian Lepas' => EmploymentStatus::Daily,
-                'Magang' => EmploymentStatus::Intern,
-            ];
-
-            if ($status && isset($legacyMap[$status->name])) {
-                $employee->employment_status = $legacyMap[$status->name];
-            }
-        });
-    }
-
-    public function canAccessPanel(Panel $panel): bool
+    public function canAccessPanel(\Filament\Panel $panel): bool
     {
         return $this->is_active
             && in_array($this->role, [Role::SuperAdmin, Role::Admin], true);
     }
 
-    /** Filament membaca `name` untuk menampilkan nama user. */
     public function getNameAttribute(): string
     {
         return (string) $this->full_name;
+    }
+
+    /** Link chat WhatsApp (08xx -> 628xx). */
+    public function getWhatsappUrlAttribute(): ?string
+    {
+        $number = preg_replace('/\D+/', '', (string) ($this->whatsapp_same_as_phone ? $this->phone : $this->whatsapp));
+
+        if (blank($number)) {
+            return null;
+        }
+
+        if (str_starts_with($number, '0')) {
+            $number = '62'.substr($number, 1);
+        }
+
+        return 'https://wa.me/'.$number;
     }
 
     // --- Relasi
@@ -112,6 +95,11 @@ class Employee extends Authenticatable
         return $this->belongsTo(Position::class);
     }
 
+    public function employmentStatus(): BelongsTo
+    {
+        return $this->belongsTo(EmploymentStatus::class);
+    }
+
     public function workShift(): BelongsTo
     {
         return $this->belongsTo(WorkShift::class);
@@ -120,16 +108,6 @@ class Employee extends Authenticatable
     public function workLocation(): BelongsTo
     {
         return $this->belongsTo(WorkLocation::class);
-    }
-
-    public function bank(): BelongsTo
-    {
-        return $this->belongsTo(Bank::class);
-    }
-
-    public function employeeStatus(): BelongsTo
-    {
-        return $this->belongsTo(EmployeeStatus::class, 'employment_status_id');
     }
 
     public function attendances(): HasMany
@@ -162,7 +140,6 @@ class Employee extends Authenticatable
         return $this->hasMany(LocationLog::class);
     }
 
-    /** Aturan approval di mana karyawan ini menjadi approver. */
     public function approvalRulesAsApprover(): HasMany
     {
         return $this->hasMany(ApprovalRule::class, 'approver_id');

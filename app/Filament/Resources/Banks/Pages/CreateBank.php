@@ -13,4 +13,9 @@ class CreateBank extends CreateRecord
     {
         return $this->getResource()::getUrl('index');
     }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Data berhasil ditambahkan';
+    }
 }

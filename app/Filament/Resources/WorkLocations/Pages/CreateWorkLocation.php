@@ -8,4 +8,14 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateWorkLocation extends CreateRecord
 {
     protected static string $resource = WorkLocationResource::class;
+
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'Data berhasil ditambahkan';
+    }
 }
