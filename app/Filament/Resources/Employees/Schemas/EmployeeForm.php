@@ -3,11 +3,12 @@
 namespace App\Filament\Resources\Employees\Schemas;
 
 use App\Enums\AttendanceMode;
-use App\Enums\EmploymentStatus;
 use App\Enums\Gender;
 use App\Enums\MaritalStatus;
 use App\Enums\Role;
 use App\Enums\SalaryType;
+use App\Models\Bank;
+use App\Models\EmployeeStatus;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
@@ -49,11 +50,10 @@ class EmployeeForm
             ->schema([
                 TextInput::make('nip')
                     ->label('NIP')
-                    ->required()
                     ->maxLength(50)
                     ->unique(ignoreRecord: true)
                     ->placeholder('EMP001')
-                    ->helperText('Nomor Induk Karyawan, harus unik.'),
+                    ->helperText('Nomor Induk Karyawan, harus unik jika diisi.'),
                 TextInput::make('email')
                     ->label('Email (untuk login)')
                     ->email()
@@ -155,9 +155,38 @@ class EmployeeForm
                     ])
                     ->native(false),
                 TextInput::make('phone')
-                    ->label('Nomor HP / WhatsApp')
+                    ->label('Nomor HP / Telepon')
                     ->tel()
-                    ->maxLength(30),
+                    ->maxLength(30)
+                    ->helperText('Nomor kontak utama karyawan.'),
+                Toggle::make('whatsapp_same_as_phone')
+                    ->label('Nomor WhatsApp sama dengan nomor HP')
+                    ->default(false)
+                    ->live()
+                    ->inline(false)
+                    ->afterStateUpdated(function (bool $state, callable $set, Get $get): void {
+                        if ($state) {
+                            $set('whatsapp_number', $get('phone'));
+                        }
+                    }),
+                TextInput::make('whatsapp_number')
+                    ->label('Nomor WhatsApp')
+                    ->maxLength(30)
+                    ->rule(fn (Get $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get): void {
+                        if ((bool) $get('whatsapp_same_as_phone')) {
+                            return;
+                        }
+
+                        if (filled($value) && ! preg_match('/^[0-9+\-\s()]+$/', (string) $value)) {
+                            $fail('Format nomor WhatsApp tidak valid.');
+                        }
+                    })
+                    ->disabled(fn (Get $get): bool => (bool) $get('whatsapp_same_as_phone'))
+                    ->dehydrated(fn (Get $get): bool => ! (bool) $get('whatsapp_same_as_phone'))
+                    ->nullable()
+                    ->helperText(fn (Get $get): ?string => (bool) $get('whatsapp_same_as_phone')
+                        ? 'Mengikuti nomor HP / telepon.'
+                        : 'Isi jika nomor WhatsApp berbeda dengan nomor HP.'),
                 Textarea::make('address')
                     ->label('Alamat Lengkap')
                     ->rows(3)
@@ -215,13 +244,28 @@ class EmployeeForm
                     ->createOptionForm([
                         TextInput::make('name')->label('Nama Jabatan')->required()->unique('positions', 'name'),
                     ]),
-                Select::make('employment_status')
+                Select::make('employment_status_id')
                     ->label('Status Karyawan')
-                    ->options(EmploymentStatus::class)
-                    ->default(EmploymentStatus::Permanent->value)
-                    ->required()
+                    ->relationship(
+                        'employeeStatus',
+                        'name',
+                        modifyQueryUsing: fn ($query) => $query->where('is_active', true)->orderBy('sort_order')->orderBy('name'),
+                    )
+                    ->searchable()
+                    ->preload()
                     ->native(false)
-                    ->live(),
+                    ->createOptionForm([
+                        TextInput::make('name')
+                            ->label('Nama Status')
+                            ->required()
+                            ->maxLength(100)
+                            ->unique(EmployeeStatus::class, 'name'),
+                    ])
+                    ->createOptionUsing(fn (array $data): int => EmployeeStatus::query()->create([
+                        'name' => $data['name'],
+                        'is_active' => true,
+                    ])->getKey())
+                    ->helperText('Pilih status dari master data atau tambah status baru.'),
                 Select::make('work_shift_id')
                     ->label('Jadwal Kerja / Shift')
                     ->relationship('workShift', 'name')
@@ -274,21 +318,38 @@ class EmployeeForm
                 Select::make('salary_type')
                     ->label('Skema / Tipe Gaji')
                     ->options(SalaryType::class)
-                    ->default(SalaryType::Monthly->value)
-                    ->required()
-                    ->native(false),
+                    ->native(false)
+                    ->placeholder('Belum diatur')
+                    ->helperText('Opsional. Pilih jika skema gaji karyawan sudah ditentukan.'),
                 TextInput::make('salary_amount')
                     ->label('Nominal Gaji')
-                    ->required()
                     ->numeric()
                     ->minValue(0)
                     ->prefix('Rp')
-                    ->default(0)
-                    ->helperText('Sesuai tipe gaji: per jam, per hari, atau per bulan.'),
-                TextInput::make('bank_name')
+                    ->placeholder('Belum diatur')
+                    ->helperText('Opsional. Isi sesuai tipe gaji: per jam, per hari, atau per bulan.'),
+                Select::make('bank_id')
                     ->label('Nama Bank')
-                    ->datalist(['BCA', 'BRI', 'BNI', 'Mandiri', 'BSI', 'CIMB Niaga', 'Permata', 'Danamon', 'BTN'])
-                    ->maxLength(100),
+                    ->relationship(
+                        'bank',
+                        'name',
+                        modifyQueryUsing: fn ($query) => $query->where('is_active', true)->orderBy('name'),
+                    )
+                    ->searchable()
+                    ->preload()
+                    ->native(false)
+                    ->createOptionForm([
+                        TextInput::make('name')
+                            ->label('Nama Bank')
+                            ->required()
+                            ->maxLength(100)
+                            ->unique(Bank::class, 'name'),
+                    ])
+                    ->createOptionUsing(fn (array $data): int => Bank::query()->create([
+                        'name' => $data['name'],
+                        'is_active' => true,
+                    ])->getKey())
+                    ->helperText('Pilih bank dari master data atau tambah bank baru.'),
                 TextInput::make('bank_account_number')
                     ->label('Nomor Rekening')
                     ->maxLength(50),

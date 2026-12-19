@@ -8,6 +8,9 @@ use App\Enums\Gender;
 use App\Enums\MaritalStatus;
 use App\Enums\Role;
 use App\Enums\SalaryType;
+use Database\Factories\EmployeeFactory;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -22,7 +25,8 @@ use Laravel\Sanctum\HasApiTokens;
  */
 class Employee extends Authenticatable
 {
-    use HasApiTokens, Notifiable;
+    /** @use HasFactory<EmployeeFactory> */
+    use HasApiTokens, HasFactory, Notifiable;
 
     protected $guarded = [];
 
@@ -47,11 +51,45 @@ class Employee extends Authenticatable
             'annual_leave_quota' => 'decimal:1',
             'salary_type' => SalaryType::class,
             'salary_amount' => 'decimal:2',
+            'whatsapp_same_as_phone' => 'boolean',
         ];
     }
 
     // --- Filament
-    public function canAccessPanel(\Filament\Panel $panel): bool
+    protected static function booted(): void
+    {
+        static::saving(function (self $employee): void {
+            if (blank($employee->nip)) {
+                $employee->nip = null;
+            }
+
+            if ($employee->whatsapp_same_as_phone) {
+                $employee->whatsapp_number = $employee->phone;
+            }
+
+            if (blank($employee->employment_status_id)) {
+                return;
+            }
+
+            $status = $employee->relationLoaded('employeeStatus')
+                ? $employee->employeeStatus
+                : EmployeeStatus::query()->find($employee->employment_status_id);
+
+            $legacyMap = [
+                'Tetap' => EmploymentStatus::Permanent,
+                'Kontrak' => EmploymentStatus::Contract,
+                'Probation' => EmploymentStatus::Probation,
+                'Harian Lepas' => EmploymentStatus::Daily,
+                'Magang' => EmploymentStatus::Intern,
+            ];
+
+            if ($status && isset($legacyMap[$status->name])) {
+                $employee->employment_status = $legacyMap[$status->name];
+            }
+        });
+    }
+
+    public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active
             && in_array($this->role, [Role::SuperAdmin, Role::Admin], true);
@@ -82,6 +120,16 @@ class Employee extends Authenticatable
     public function workLocation(): BelongsTo
     {
         return $this->belongsTo(WorkLocation::class);
+    }
+
+    public function bank(): BelongsTo
+    {
+        return $this->belongsTo(Bank::class);
+    }
+
+    public function employeeStatus(): BelongsTo
+    {
+        return $this->belongsTo(EmployeeStatus::class, 'employment_status_id');
     }
 
     public function attendances(): HasMany

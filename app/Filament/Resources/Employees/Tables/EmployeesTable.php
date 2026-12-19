@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Employees\Tables;
 
 use App\Enums\AttendanceMode;
-use App\Enums\EmploymentStatus;
 use App\Enums\Role;
 use App\Models\Employee;
 use Filament\Actions\Action;
@@ -31,7 +30,8 @@ class EmployeesTable
                 TextColumn::make('nip')
                     ->label('NIP')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->placeholder('-'),
                 TextColumn::make('full_name')
                     ->label('Nama Lengkap')
                     ->searchable()
@@ -44,9 +44,11 @@ class EmployeesTable
                     ->label('Jabatan')
                     ->sortable()
                     ->toggleable(),
-                TextColumn::make('employment_status')
+                TextColumn::make('employeeStatus.name')
                     ->label('Status Karyawan')
-                    ->badge(),
+                    ->badge()
+                    ->placeholder('-')
+                    ->sortable(),
                 TextColumn::make('role')
                     ->label('Role')
                     ->badge()
@@ -63,6 +65,11 @@ class EmployeesTable
                     ->label('No. HP')
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('whatsapp_number')
+                    ->label('No. WhatsApp')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->placeholder('-'),
                 TextColumn::make('join_date')
                     ->label('Tanggal Masuk')
                     ->date('d M Y')
@@ -78,9 +85,11 @@ class EmployeesTable
                     ->relationship('department', 'name')
                     ->searchable()
                     ->preload(),
-                SelectFilter::make('employment_status')
+                SelectFilter::make('employment_status_id')
                     ->label('Status Karyawan')
-                    ->options(EmploymentStatus::class),
+                    ->relationship('employeeStatus', 'name')
+                    ->searchable()
+                    ->preload(),
                 SelectFilter::make('attendance_mode')
                     ->label('Mode Lokasi Absen')
                     ->options(AttendanceMode::class),
