@@ -48,12 +48,12 @@ class HolidaysTable
                         ->label('Lihat di Kalender')
                         ->icon(Heroicon::OutlinedCalendarDays)
                         ->url(fn ($record): string => \App\Filament\Pages\Kalender::getUrl().'?bulan='.$record->date->format('Y-m')),
-                    DeleteAction::make(),
+                    \App\Support\DeletionGuard::deleteAction(),
                 ])->tooltip('Aksi'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Support\DeletionGuard::bulkAction(),
                 ]),
             ]);
     }

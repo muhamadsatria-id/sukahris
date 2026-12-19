@@ -23,6 +23,7 @@ class LeaveTable
         return match ($state) {
             ApprovalStatus::Approved => 'success',
             ApprovalStatus::Rejected => 'danger',
+            ApprovalStatus::Cancelled => 'gray',
             default => 'warning',
         };
     }
@@ -95,6 +96,25 @@ class LeaveTable
                     Notification::make()->title('Pengajuan ditolak')->danger()->send();
                 } catch (\Throwable $e) {
                     Notification::make()->title('Gagal memproses')->body($e->getMessage())->danger()->send();
+                }
+            });
+    }
+
+    public static function cancelAction(): Action
+    {
+        return Action::make('batalkan')
+            ->label('Batalkan Persetujuan')->icon(Heroicon::OutlinedArrowUturnLeft)->color('warning')
+            ->visible(fn ($record): bool => $record->status === ApprovalStatus::Approved && (bool) auth()->user()?->can('leaves.approve'))
+            ->modalHeading('Batalkan persetujuan?')
+            ->modalDescription('Status berubah menjadi Dibatalkan dan kuota cuti yang sudah terpotong dikembalikan.')
+            ->modalSubmitActionLabel('Ya, Batalkan')
+            ->schema([Textarea::make('notes')->label('Alasan pembatalan')->required()->rows(2)])
+            ->action(function ($record, array $data): void {
+                try {
+                    ApprovalService::cancel($record, $data['notes']);
+                    Notification::make()->title('Persetujuan dibatalkan, kuota dikembalikan')->success()->send();
+                } catch (\Throwable $e) {
+                    Notification::make()->title('Gagal membatalkan')->body($e->getMessage())->danger()->send();
                 }
             });
     }

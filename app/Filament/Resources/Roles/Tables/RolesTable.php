@@ -42,7 +42,7 @@ class RolesTable
                     Action::make('lihatPengguna')
                         ->label('Lihat Pengguna')->icon(Heroicon::OutlinedUsers)
                         ->url(fn ($record): string => \App\Filament\Resources\Employees\EmployeeResource::getUrl('index', ['filters' => ['role_id' => ['value' => $record->getKey()]]])),
-                    DeleteAction::make()
+                    \App\Support\DeletionGuard::deleteAction()
                         ->visible(fn ($record): bool => ! $record->is_system && $record->employees()->doesntExist()),
                 ])->tooltip('Aksi'),
             ]);

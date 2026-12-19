@@ -35,12 +35,12 @@ class BanksTable
             ->recordActions([
                 ActionGroup::make([
                     EditAction::make(),
-                    DeleteAction::make(),
+                    \App\Support\DeletionGuard::deleteAction(),
                 ])->tooltip('Aksi'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Support\DeletionGuard::bulkAction(),
                 ]),
             ]);
     }

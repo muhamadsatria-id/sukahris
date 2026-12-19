@@ -41,6 +41,8 @@ class LeaveTypeForm
                     ->helperText('Jika nonaktif, gaji harian dipotong (no work no pay).'),
                 Toggle::make('require_attachment')->label('Wajib Lampiran')->inline(false)
                     ->helperText('Wajib upload foto / surat dokter.'),
+                Toggle::make('count_calendar_days')->label('Hitung Hari Kalender')->inline(false)
+                    ->helperText('Aktif: akhir pekan & tanggal merah ikut dihitung (misal cuti melahirkan). Nonaktif: hanya hari kerja.'),
                 Toggle::make('is_active')->label('Aktif')->default(true)->inline(false),
             ]),
             Section::make('Batas Pengajuan')->description('Kosongkan jika tidak ada batasan.')->columnSpanFull()->columns(2)->schema([

@@ -85,12 +85,12 @@ class EmployeesTable
                             $record->tokens()->delete();
                             Notification::make()->title('Device ID berhasil direset')->success()->send();
                         }),
-                    DeleteAction::make(),
+                    \App\Support\DeletionGuard::deleteAction(),
                 ])->tooltip('Aksi'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Support\DeletionGuard::bulkAction(),
                 ]),
             ]);
     }

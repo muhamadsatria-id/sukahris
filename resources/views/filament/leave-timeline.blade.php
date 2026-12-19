@@ -1,6 +1,6 @@
 @php
     use App\Enums\ApprovalStatus;
-    $colors = ['approved' => '#16a34a', 'rejected' => '#dc2626', 'pending' => '#d97706'];
+    $colors = ['approved' => '#16a34a', 'rejected' => '#dc2626', 'pending' => '#d97706', 'cancelled' => '#6b7280'];
 @endphp
 <div style="font-size:.875rem;line-height:1.5">
     <div style="margin-bottom:.75rem">

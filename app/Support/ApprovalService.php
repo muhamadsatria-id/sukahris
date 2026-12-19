@@ -53,7 +53,9 @@ class ApprovalService
 
                 if ($request instanceof Leave && $status === ApprovalStatus::Approved && $previous !== ApprovalStatus::Approved
                     && $request->leaveType?->deduct_annual_quota) {
-                    $request->employee()->decrement('annual_leave_quota', (float) $request->total_days);
+                    $days = (float) $request->total_days;
+                    $request->employee()->decrement('annual_leave_quota', $days);
+                    $request->forceFill(['quota_deducted' => $days])->save();
                 }
             }
 
@@ -64,5 +66,34 @@ class ApprovalService
         ActivityLogger::log($status->value, "{$verb} pengajuan ".class_basename($request)." #{$request->getKey()}".($final ? '' : ' (menunggu level berikutnya)'), $request, ['notes' => $notes], 'Approval');
 
         return $final;
+    }
+
+    /** Membatalkan pengajuan yang sudah disetujui; kuota cuti yang terpotong dikembalikan. */
+    public static function cancel(Model $request, string $reason): void
+    {
+        if (($request->status?->value ?? $request->status) !== 'approved') {
+            throw new \RuntimeException('Hanya pengajuan yang sudah disetujui yang bisa dibatalkan.');
+        }
+
+        DB::transaction(function () use ($request, $reason) {
+            ApprovalLog::query()->create([
+                'approvable_type' => $request->getMorphClass(),
+                'approvable_id' => $request->getKey(),
+                'approver_id' => auth()->id(),
+                'level' => 0,
+                'status' => ApprovalStatus::Cancelled,
+                'notes' => $reason,
+                'action_at' => now(),
+            ]);
+
+            if ($request instanceof Leave && (float) $request->quota_deducted > 0) {
+                $request->employee()->increment('annual_leave_quota', (float) $request->quota_deducted);
+                $request->quota_deducted = 0;
+            }
+
+            $request->forceFill(['status' => ApprovalStatus::Cancelled, 'processed_at' => now()])->save();
+        });
+
+        ActivityLogger::log('cancelled', 'Membatalkan persetujuan '.class_basename($request)." #{$request->getKey()}", $request, ['notes' => $reason], 'Approval');
     }
 }

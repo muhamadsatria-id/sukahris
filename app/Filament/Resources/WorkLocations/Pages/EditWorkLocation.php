@@ -13,7 +13,7 @@ class EditWorkLocation extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            \App\Support\DeletionGuard::deleteAction(),
         ];
     }
 

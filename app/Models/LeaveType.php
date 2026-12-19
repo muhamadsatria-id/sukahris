@@ -14,6 +14,7 @@ class LeaveType extends Model
         return [
             'deduct_annual_quota' => 'boolean',
             'is_paid' => 'boolean',
+            'count_calendar_days' => 'boolean',
             'require_attachment' => 'boolean',
             'is_active' => 'boolean',
         ];

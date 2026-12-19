@@ -9,6 +9,7 @@ enum ApprovalStatus: string implements HasLabel
     case Pending = 'pending';
     case Approved = 'approved';
     case Rejected = 'rejected';
+    case Cancelled = 'cancelled';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum ApprovalStatus: string implements HasLabel
             self::Pending => 'Menunggu',
             self::Approved => 'Disetujui',
             self::Rejected => 'Ditolak',
+            self::Cancelled => 'Dibatalkan',
         };
     }
 
@@ -24,7 +26,7 @@ enum ApprovalStatus: string implements HasLabel
         return $this->label();
     }
 
-    /** @return array<string, string> value => label (siap dipakai di Select/Radio Filament) */
+    /** @return array<string, string> value => label */
     public static function options(): array
     {
         $out = [];

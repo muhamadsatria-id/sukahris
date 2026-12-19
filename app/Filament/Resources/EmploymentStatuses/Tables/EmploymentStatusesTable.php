@@ -39,12 +39,12 @@ class EmploymentStatusesTable
                         ->label('Lihat Karyawan')
                         ->icon(Heroicon::OutlinedUsers)
                         ->url(fn ($record): string => \App\Filament\Resources\Employees\EmployeeResource::getUrl('index', ['filters' => ['employment_status_id' => ['value' => $record->getKey()]]])),
-                    DeleteAction::make(),
+                    \App\Support\DeletionGuard::deleteAction(),
                 ])->tooltip('Aksi'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Support\DeletionGuard::bulkAction(),
                 ]),
             ]);
     }

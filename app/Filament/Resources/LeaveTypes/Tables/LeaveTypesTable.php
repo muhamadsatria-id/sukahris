@@ -49,12 +49,12 @@ class LeaveTypesTable
                         ->label('Lihat Pengajuan')
                         ->icon(Heroicon::OutlinedClipboardDocumentList)
                         ->url(fn ($record): string => \App\Filament\Resources\Leaves\LeaveResource::getUrl('index', ['filters' => ['leave_type_id' => ['value' => $record->getKey()]]])),
-                    DeleteAction::make(),
+                    \App\Support\DeletionGuard::deleteAction(),
                 ])->tooltip('Aksi'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Support\DeletionGuard::bulkAction(),
                 ]),
             ]);
     }

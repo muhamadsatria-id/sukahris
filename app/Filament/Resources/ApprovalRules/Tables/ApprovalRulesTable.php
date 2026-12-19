@@ -50,12 +50,12 @@ class ApprovalRulesTable
                     Action::make('lihatApprover')
                         ->label('Lihat Data Approver')->icon(Heroicon::OutlinedUser)
                         ->url(fn ($record): string => \App\Filament\Resources\Employees\EmployeeResource::getUrl('edit', ['record' => $record->approver_id])),
-                    DeleteAction::make(),
+                    \App\Support\DeletionGuard::deleteAction(),
                 ])->tooltip('Aksi'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Support\DeletionGuard::bulkAction(),
                 ]),
             ]);
     }

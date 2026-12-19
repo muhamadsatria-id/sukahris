@@ -44,17 +44,18 @@ class LeavesTable
                 ActionGroup::make([
                     \App\Support\LeaveTable::approveAction(),
                     \App\Support\LeaveTable::rejectAction(),
+                    \App\Support\LeaveTable::cancelAction(),
                     \App\Support\LeaveTable::timelineAction(),
-                    EditAction::make(),
+                    EditAction::make()->visible(fn ($record): bool => $record->status === \App\Enums\ApprovalStatus::Pending),
                     Action::make('lihatKaryawan')
                         ->label('Lihat Karyawan')->icon(Heroicon::OutlinedUsers)
                         ->url(fn ($record): string => \App\Filament\Resources\Employees\EmployeeResource::getUrl('edit', ['record' => $record->employee_id])),
-                    DeleteAction::make(),
+                    \App\Support\DeletionGuard::deleteAction(),
                 ])->tooltip('Aksi'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Support\DeletionGuard::bulkAction(),
                 ]),
             ]);
     }
