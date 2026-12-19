@@ -2,19 +2,21 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Role;
 use App\Models\AppSetting;
 use App\Models\Bank;
 use App\Models\Employee;
 use App\Models\EmploymentStatus;
 use App\Models\LeaveType;
 use App\Models\PayrollSetting;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 class HrisSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(RoleSeeder::class);
+
         AppSetting::current();
         PayrollSetting::current();
 
@@ -73,7 +75,7 @@ class HrisSeeder extends Seeder
             'nip' => 'ADM001',
             'password' => 'password',
             'full_name' => 'Super Admin',
-            'role' => Role::SuperAdmin,
+            'role_id' => Role::query()->where('slug', 'super_admin')->value('id'),
             'is_active' => true,
         ]);
     }

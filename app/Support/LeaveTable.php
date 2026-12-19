@@ -4,8 +4,12 @@ namespace App\Support;
 
 use App\Enums\ApprovalStatus;
 use App\Models\Department;
+use App\Models\Leave;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -41,6 +45,8 @@ class LeaveTable
     public static function filters(): array
     {
         return [
+            Filter::make('menunggu_saya')->label('Menunggu persetujuan saya')->toggle()
+                ->query(fn (Builder $q): Builder => $q->whereIn('id', ApprovalFlow::pendingIdsFor(auth()->user(), Leave::class))),
             SelectFilter::make('employee_id')->label('Karyawan')->relationship('employee', 'full_name')->searchable()->preload(),
             SelectFilter::make('status')->label('Status')->options(ApprovalStatus::class),
             SelectFilter::make('leave_type_id')->label('Jenis Izin / Cuti')->relationship('leaveType', 'name')->searchable()->preload(),
@@ -59,13 +65,51 @@ class LeaveTable
         ];
     }
 
+    public static function approveAction(): Action
+    {
+        return Action::make('setujui')
+            ->label('Setujui')->icon(Heroicon::OutlinedCheckCircle)->color('success')
+            ->visible(fn ($record): bool => ApprovalFlow::canAct(auth()->user(), $record))
+            ->modalHeading('Setujui Pengajuan')
+            ->schema([Textarea::make('notes')->label('Catatan (opsional)')->rows(2)])
+            ->action(function ($record, array $data): void {
+                try {
+                    $final = ApprovalService::decide($record, ApprovalStatus::Approved, $data['notes'] ?? null);
+                    Notification::make()->title($final ? 'Pengajuan disetujui' : 'Persetujuan Anda dicatat, menunggu level berikutnya')->success()->send();
+                } catch (\Throwable $e) {
+                    Notification::make()->title('Gagal memproses')->body($e->getMessage())->danger()->send();
+                }
+            });
+    }
+
+    public static function rejectAction(): Action
+    {
+        return Action::make('tolak')
+            ->label('Tolak')->icon(Heroicon::OutlinedXCircle)->color('danger')
+            ->visible(fn ($record): bool => ApprovalFlow::canAct(auth()->user(), $record))
+            ->modalHeading('Tolak Pengajuan')
+            ->schema([Textarea::make('notes')->label('Alasan Penolakan')->required()->rows(2)])
+            ->action(function ($record, array $data): void {
+                try {
+                    ApprovalService::decide($record, ApprovalStatus::Rejected, $data['notes']);
+                    Notification::make()->title('Pengajuan ditolak')->danger()->send();
+                } catch (\Throwable $e) {
+                    Notification::make()->title('Gagal memproses')->body($e->getMessage())->danger()->send();
+                }
+            });
+    }
+
     public static function timelineAction(): Action
     {
         return Action::make('riwayat')
             ->label('Riwayat Approval')
             ->icon('heroicon-o-clock')
             ->modalHeading('Riwayat Pengajuan')
-            ->modalContent(fn ($record) => view('filament.leave-timeline', ['record' => $record->load(['employee', 'leaveType', 'approvalLogs.approver'])]))
+            ->modalContent(fn ($record) => view('filament.leave-timeline', [
+                'record' => $record->load(['employee', 'leaveType', 'approvalLogs.approver']),
+                'rules' => ApprovalFlow::rules($record),
+                'done' => ApprovalFlow::approvedLevels($record),
+            ]))
             ->modalSubmitAction(false)
             ->modalCancelActionLabel('Tutup');
     }

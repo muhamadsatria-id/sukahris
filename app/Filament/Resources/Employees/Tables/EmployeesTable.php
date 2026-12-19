@@ -34,7 +34,7 @@ class EmployeesTable
                 TextColumn::make('department.name')->label('Divisi')->sortable()->toggleable(),
                 TextColumn::make('position.name')->label('Jabatan')->sortable()->toggleable(),
                 TextColumn::make('employmentStatus.name')->label('Status Karyawan')->badge(),
-                TextColumn::make('role')->label('Role')->badge()->toggleable(),
+                TextColumn::make('role.name')->label('Role')->badge()->toggleable(),
                 TextColumn::make('attendance_mode')->label('Mode Absen')->badge()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('email')->label('Email')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('phone')->label('No. HP')->searchable()->toggleable(isToggledHiddenByDefault: true),
@@ -46,7 +46,7 @@ class EmployeesTable
                 SelectFilter::make('department_id')->label('Divisi')->relationship('department', 'name')->searchable()->preload(),
                 SelectFilter::make('employment_status_id')->label('Status Karyawan')->relationship('employmentStatus', 'name')->searchable()->preload(),
                 SelectFilter::make('attendance_mode')->label('Mode Lokasi Absen')->options(\App\Enums\AttendanceMode::class),
-                SelectFilter::make('role')->label('Role')->options(\App\Enums\Role::class),
+                SelectFilter::make('role_id')->label('Role')->relationship('role', 'name'),
                 TernaryFilter::make('is_active')->label('Status Akun')->placeholder('Semua')->trueLabel('Aktif')->falseLabel('Nonaktif'),
             ])
             ->defaultSort('full_name')
@@ -79,7 +79,7 @@ class EmployeesTable
                         ->modalHeading('Reset Device ID')
                         ->modalDescription('Device ID dan sesi login karyawan di HP lama akan dihapus. Karyawan harus login ulang dan akan terdaftar di HP barunya.')
                         ->modalSubmitActionLabel('Ya, Reset')
-                        ->visible(fn ($record): bool => filled($record->device_id))
+                        ->visible(fn ($record): bool => filled($record->device_id) && (bool) auth()->user()?->can('employees.reset_device'))
                         ->action(function ($record): void {
                             $record->update(['device_id' => null, 'fcm_token' => null]);
                             $record->tokens()->delete();

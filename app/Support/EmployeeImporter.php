@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Enums\AttendanceMode;
 use App\Enums\Gender;
 use App\Enums\MaritalStatus;
-use App\Enums\Role;
 use App\Enums\SalaryType;
 use App\Imports\EmployeeImportReader;
 use App\Models\Bank;
@@ -13,6 +12,7 @@ use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmploymentStatus;
 use App\Models\Position;
+use App\Models\Role;
 use App\Models\WorkLocation;
 use App\Models\WorkShift;
 use Illuminate\Support\Carbon;
@@ -83,7 +83,7 @@ class EmployeeImporter
                     'email' => $email,
                     'password' => (string) $row['password'],
                     'full_name' => $row['nama_lengkap'],
-                    'role' => self::enum(Role::class, $row['role'] ?? null) ?? Role::Employee,
+                    'role_id' => self::master(Role::class, $row['role'] ?? null, false) ?? Role::query()->where('slug', 'employee')->value('id'),
                     'is_active' => true,
                     'gender' => self::enum(Gender::class, $row['jenis_kelamin'] ?? null, ['l' => 'male', 'p' => 'female']),
                     'birth_date' => self::date($row['tanggal_lahir'] ?? null),

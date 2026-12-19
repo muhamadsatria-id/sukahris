@@ -5,9 +5,9 @@ namespace App\Filament\Resources\Employees\Schemas;
 use App\Enums\AttendanceMode;
 use App\Enums\Gender;
 use App\Enums\MaritalStatus;
-use App\Enums\Role;
 use App\Enums\SalaryType;
 use App\Models\Bank;
+use App\Models\Role;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
@@ -57,7 +57,14 @@ class EmployeeForm
                 ->required(fn (string $operation): bool => $operation === 'create')
                 ->dehydrated(fn (?string $state): bool => filled($state))
                 ->helperText(fn (string $operation): ?string => $operation === 'edit' ? 'Kosongkan jika tidak ingin mengubah password.' : null),
-            Select::make('role')->label('Role / Hak Akses')->options(Role::class)->default(Role::Employee->value)->required()->native(false),
+            Select::make('role_id')->label('Role / Hak Akses')->relationship('role', 'name')->searchable()->preload()->required()
+                ->default(fn () => Role::query()->where('slug', 'employee')->value('id'))
+                ->createOptionModalHeading('Tambah Role Baru')
+                ->createOptionForm([
+                    TextInput::make('name')->label('Nama Role')->required()->unique('roles', 'name'),
+                    Textarea::make('description')->label('Keterangan')->rows(2),
+                ])
+                ->helperText('Hak akses tiap role diatur di menu Pengaturan > Role & Hak Akses.'),
             Toggle::make('is_active')->label('Akun Aktif')->default(true)->inline(false),
             Toggle::make('is_approver')->label('Status Approver')->inline(false)
                 ->helperText('Jika aktif, menu Approval Inbox muncul di aplikasi HP.'),

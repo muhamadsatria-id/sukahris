@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\AttendanceMode;
 use App\Enums\Gender;
 use App\Enums\MaritalStatus;
-use App\Enums\Role;
 use App\Enums\SalaryType;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,7 +37,6 @@ class Employee extends Authenticatable implements \Filament\Models\Contracts\Fil
     {
         return [
             'password' => 'hashed',
-            'role' => Role::class,
             'is_active' => 'boolean',
             'is_approver' => 'boolean',
             'whatsapp_same_as_phone' => 'boolean',
@@ -59,8 +57,7 @@ class Employee extends Authenticatable implements \Filament\Models\Contracts\Fil
     // --- Filament
     public function canAccessPanel(\Filament\Panel $panel): bool
     {
-        return $this->is_active
-            && in_array($this->role, [Role::SuperAdmin, Role::Admin], true);
+        return (bool) $this->is_active && $this->hasPermission('panel.access');
     }
 
     public function getNameAttribute(): string
@@ -84,7 +81,25 @@ class Employee extends Authenticatable implements \Filament\Models\Contracts\Fil
         return 'https://wa.me/'.$number;
     }
 
+    // --- Hak akses
+    public function isFullAccess(): bool
+    {
+        return (bool) $this->role?->is_full_access;
+    }
+
+    public function hasPermission(string $key): bool
+    {
+        $role = $this->role;
+
+        return $role !== null && ($role->is_full_access || in_array($key, $role->permissions ?? [], true));
+    }
+
     // --- Relasi
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
+
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);

@@ -10,36 +10,59 @@ use Illuminate\Support\Facades\DB;
 
 class ApprovalService
 {
-    /** Menyetujui / menolak pengajuan (Leave, Overtime, AttendanceCorrection) oleh user yang sedang login. */
-    public static function decide(Model $request, ApprovalStatus $status, ?string $notes = null): void
+    /**
+     * Menyetujui / menolak pengajuan oleh user yang sedang login, mengikuti alur approval berjenjang.
+     *
+     * @return bool true jika keputusan sudah final (status pengajuan berubah), false jika masih menunggu level berikutnya
+     */
+    public static function decide(Model $request, ApprovalStatus $status, ?string $notes = null): bool
     {
-        DB::transaction(function () use ($request, $status, $notes) {
-            $previous = $request->status;
-            $level = (int) ApprovalLog::query()
-                ->where('approvable_type', $request->getMorphClass())
-                ->where('approvable_id', $request->getKey())
-                ->max('level') + 1;
+        $user = auth()->user();
+
+        if (! ApprovalFlow::canAct($user, $request)) {
+            throw new \RuntimeException('Anda tidak berwenang memproses pengajuan ini, atau pengajuan sudah diproses.');
+        }
+
+        $final = DB::transaction(function () use ($request, $status, $notes, $user): bool {
+            $rules = ApprovalFlow::rules($request);
+            $actable = ApprovalFlow::actableRules($request, $user);
+            $override = $actable->isEmpty(); // bertindak lewat hak akses/override, bukan sebagai approver level
+            $level = $override ? 0 : (int) $actable->min('approval_level');
 
             ApprovalLog::query()->create([
                 'approvable_type' => $request->getMorphClass(),
                 'approvable_id' => $request->getKey(),
-                'approver_id' => auth()->id(),
+                'approver_id' => $user->getKey(),
                 'level' => $level,
                 'status' => $status,
                 'notes' => $notes,
                 'action_at' => now(),
             ]);
 
-            $request->forceFill(['status' => $status, 'processed_at' => now()])->save();
-
-            // Potong kuota cuti tahunan saat pertama kali disetujui
-            if ($request instanceof Leave && $status === ApprovalStatus::Approved && $previous !== ApprovalStatus::Approved
-                && $request->leaveType?->deduct_annual_quota) {
-                $request->employee()->decrement('annual_leave_quota', (float) $request->total_days);
+            if ($status === ApprovalStatus::Rejected || $override || $rules->isEmpty()) {
+                $final = true;
+            } else {
+                $done = ApprovalFlow::approvedLevels($request);
+                $mandatory = $rules->where('is_mandatory', true);
+                $final = $mandatory->isEmpty() || $mandatory->every(fn ($r) => in_array((int) $r->approval_level, $done, true));
             }
+
+            if ($final) {
+                $previous = $request->status;
+                $request->forceFill(['status' => $status, 'processed_at' => now()])->save();
+
+                if ($request instanceof Leave && $status === ApprovalStatus::Approved && $previous !== ApprovalStatus::Approved
+                    && $request->leaveType?->deduct_annual_quota) {
+                    $request->employee()->decrement('annual_leave_quota', (float) $request->total_days);
+                }
+            }
+
+            return $final;
         });
 
-        $label = $status === ApprovalStatus::Approved ? 'Menyetujui' : 'Menolak';
-        ActivityLogger::log($status->value, "{$label} pengajuan ".class_basename($request)." #{$request->getKey()}", $request, ['notes' => $notes], 'Approval');
+        $verb = $status === ApprovalStatus::Approved ? 'Menyetujui' : 'Menolak';
+        ActivityLogger::log($status->value, "{$verb} pengajuan ".class_basename($request)." #{$request->getKey()}".($final ? '' : ' (menunggu level berikutnya)'), $request, ['notes' => $notes], 'Approval');
+
+        return $final;
     }
 }

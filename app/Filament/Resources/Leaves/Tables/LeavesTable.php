@@ -42,24 +42,8 @@ class LeavesTable
             ->defaultSort('created_at', 'desc')
             ->recordActions([
                 ActionGroup::make([
-                    Action::make('setujui')
-                        ->label('Setujui')->icon(Heroicon::OutlinedCheckCircle)->color('success')
-                        ->visible(fn ($record): bool => $record->status === \App\Enums\ApprovalStatus::Pending)
-                        ->modalHeading('Setujui Pengajuan')
-                        ->schema([Textarea::make('notes')->label('Catatan (opsional)')->rows(2)])
-                        ->action(function ($record, array $data): void {
-                            \App\Support\ApprovalService::decide($record, \App\Enums\ApprovalStatus::Approved, $data['notes'] ?? null);
-                            Notification::make()->title('Pengajuan disetujui')->success()->send();
-                        }),
-                    Action::make('tolak')
-                        ->label('Tolak')->icon(Heroicon::OutlinedXCircle)->color('danger')
-                        ->visible(fn ($record): bool => $record->status === \App\Enums\ApprovalStatus::Pending)
-                        ->modalHeading('Tolak Pengajuan')
-                        ->schema([Textarea::make('notes')->label('Alasan Penolakan')->required()->rows(2)])
-                        ->action(function ($record, array $data): void {
-                            \App\Support\ApprovalService::decide($record, \App\Enums\ApprovalStatus::Rejected, $data['notes']);
-                            Notification::make()->title('Pengajuan ditolak')->danger()->send();
-                        }),
+                    \App\Support\LeaveTable::approveAction(),
+                    \App\Support\LeaveTable::rejectAction(),
                     \App\Support\LeaveTable::timelineAction(),
                     EditAction::make(),
                     Action::make('lihatKaryawan')

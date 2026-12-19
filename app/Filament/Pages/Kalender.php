@@ -22,4 +22,9 @@ class Kalender extends Page
     protected static ?string $title = 'Kalender Karyawan';
 
     protected static ?string $slug = 'kalender';
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can('calendar.view');
+    }
 }

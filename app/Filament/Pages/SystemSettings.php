@@ -4,7 +4,6 @@ namespace App\Filament\Pages;
 
 use App\Enums\OvertimeRateType;
 use App\Enums\LateDeductionType;
-use App\Enums\Role;
 use App\Models\AppSetting;
 use App\Models\PayrollSetting;
 use App\Models\SystemSetting;
@@ -63,7 +62,7 @@ class SystemSettings extends Page
 
     public static function canAccess(): bool
     {
-        return in_array(auth()->user()?->role, [Role::SuperAdmin, Role::Admin], true);
+        return (bool) auth()->user()?->can('settings.manage');
     }
 
     public function mount(): void

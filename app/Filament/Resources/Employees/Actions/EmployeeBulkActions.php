@@ -23,6 +23,7 @@ class EmployeeBulkActions
             ->label('Import')
             ->icon(Heroicon::OutlinedArrowUpTray)
             ->color('gray')
+            ->visible(fn (): bool => (bool) auth()->user()?->can('employees.import'))
             ->modalHeading('Import Data Karyawan')
             ->modalSubmitActionLabel('Mulai Import')
             ->modalWidth('2xl')
@@ -83,6 +84,7 @@ class EmployeeBulkActions
             ->label('Export')
             ->icon(Heroicon::OutlinedArrowDownTray)
             ->color('gray')
+            ->visible(fn (): bool => (bool) auth()->user()?->can('employees.export'))
             ->modalHeading('Export Data Karyawan')
             ->modalSubmitActionLabel('Download')
             ->schema([
@@ -94,13 +96,13 @@ class EmployeeBulkActions
             ])
             ->action(function (array $data) {
                 $rows = Employee::query()
-                    ->with(['department', 'position', 'employmentStatus', 'workLocation'])
+                    ->with(['department', 'position', 'employmentStatus', 'workLocation', 'role'])
                     ->when($data['department_id'] ?? null, fn ($q, $v) => $q->where('department_id', $v))
                     ->when(($data['is_active'] ?? '') !== '', fn ($q) => $q->where('is_active', (bool) $data['is_active']))
                     ->orderBy('full_name')
                     ->get()
                     ->map(fn (Employee $e) => [
-                        $e->nip, $e->full_name, $e->email, $e->role?->label(), $e->department?->name, $e->position?->name,
+                        $e->nip, $e->full_name, $e->email, $e->role?->name, $e->department?->name, $e->position?->name,
                         $e->employmentStatus?->name, $e->attendance_mode?->label(), $e->workLocation?->name,
                         $e->join_date?->format('d/m/Y'), $e->phone, $e->whatsapp, $e->bank_name, $e->bank_account_number,
                         $e->is_active ? 'Aktif' : 'Nonaktif',

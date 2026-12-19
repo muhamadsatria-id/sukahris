@@ -6,4 +6,5 @@ return [
     App\Providers\MorphMapServiceProvider::class,
     App\Providers\ActivityLogServiceProvider::class,
     App\Providers\SystemSettingsServiceProvider::class,
+    App\Providers\PermissionServiceProvider::class,
 ];
