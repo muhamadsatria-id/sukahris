@@ -83,6 +83,18 @@ class EmployeesTable
                         ->label('Atur Fitur Aplikasi')
                         ->icon(Heroicon::OutlinedDevicePhoneMobile)
                         ->url(fn ($record): string => \App\Filament\Resources\FeatureRules\FeatureRuleResource::getUrl('create', ['employee' => $record->getKey()])),
+                    Action::make('resetWajah')
+                        ->label('Reset Data Wajah')
+                        ->icon(Heroicon::OutlinedFaceSmile)
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->modalHeading('Reset data wajah?')
+                        ->modalDescription('Data wajah karyawan dikosongkan sehingga ia bisa mendaftarkan wajah ulang lewat aplikasi mobile.')
+                        ->visible(fn ($record): bool => filled($record->face_embedding) && (bool) auth()->user()?->can('employees.reset_device'))
+                        ->action(function ($record): void {
+                            $record->update(['face_embedding' => null]);
+                            Notification::make()->title('Data wajah direset')->success()->send();
+                        }),
                     Action::make('resetDevice')
                         ->label('Reset Device ID')
                         ->icon(Heroicon::OutlinedArrowPath)
