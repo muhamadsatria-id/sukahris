@@ -10,6 +10,7 @@ enum ApprovalStatus: string implements HasLabel
     case Approved = 'approved';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
+    case Expired = 'expired';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum ApprovalStatus: string implements HasLabel
             self::Approved => 'Disetujui',
             self::Rejected => 'Ditolak',
             self::Cancelled => 'Dibatalkan',
+            self::Expired => 'Kedaluwarsa',
         };
     }
 

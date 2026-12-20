@@ -16,6 +16,7 @@ class AppSetting extends Model
             'show_late_submission' => 'boolean',
             'show_leave_permission' => 'boolean',
             'show_overtime' => 'boolean',
+            'show_overtime_attendance' => 'boolean',
             'show_payslip' => 'boolean',
             'show_activity_log' => 'boolean',
             'require_face_recognition' => 'boolean',

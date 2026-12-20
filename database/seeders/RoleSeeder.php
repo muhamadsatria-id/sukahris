@@ -13,7 +13,7 @@ class RoleSeeder extends Seeder
             ['super_admin', 'Super Admin', 'Akses penuh ke seluruh sistem.', true, []],
             ['admin', 'Admin/HR', 'Mengelola data kepegawaian (saat ini full akses).', true, []],
             ['approver', 'Atasan/Approver', 'Memproses persetujuan pengajuan bawahan.', false,
-                ['panel.access', 'calendar.view', 'employees.view', 'leaves.view', 'leaves.approve']],
+                ['panel.access', 'calendar.view', 'employees.view', 'leaves.view', 'leaves.approve', 'attendances.view', 'attendance_corrections.view', 'attendance_corrections.approve', 'overtimes.view', 'overtimes.approve']],
             ['employee', 'Karyawan', 'Pengguna aplikasi mobile. Tidak punya akses web admin.', false, []],
         ];
 

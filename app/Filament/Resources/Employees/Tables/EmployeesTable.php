@@ -63,14 +63,26 @@ class EmployeesTable
                         ->label('Riwayat Izin & Cuti')
                         ->icon(Heroicon::OutlinedClipboardDocumentList)
                         ->url(fn ($record): string => \App\Filament\Resources\LeaveReports\LeaveReportResource::getUrl('index', ['filters' => ['employee_id' => ['value' => $record->getKey()]]])),
+                    Action::make('riwayatLembur')
+                        ->label('Riwayat Lembur')
+                        ->icon(Heroicon::OutlinedMoon)
+                        ->url(fn ($record): string => \App\Filament\Resources\Overtimes\OvertimeResource::getUrl('index', ['filters' => ['employee_id' => ['value' => $record->getKey()]]])),
+                    Action::make('absensi')
+                        ->label('Riwayat Absensi')
+                        ->icon(Heroicon::OutlinedFingerPrint)
+                        ->url(fn ($record): string => \App\Filament\Resources\Attendances\AttendanceResource::getUrl('index', ['filters' => ['employee_id' => ['value' => $record->getKey()]]])),
+                    Action::make('kalenderAbsensi')
+                        ->label('Kalender Absensi')
+                        ->icon(Heroicon::OutlinedCalendar)
+                        ->url(fn ($record): string => \App\Filament\Pages\KalenderAbsensi::getUrl().'?karyawan='.$record->getKey()),
                     Action::make('logAktivitas')
                         ->label('Log Aktivitas')
                         ->icon(Heroicon::OutlinedQueueList)
                         ->url(fn ($record): string => \App\Filament\Resources\ActivityLogs\ActivityLogResource::getUrl('index', ['filters' => ['employee_id' => ['value' => $record->getKey()]]])),
                     Action::make('menuMobile')
-                        ->label('Pengecualian Menu Mobile')
+                        ->label('Atur Fitur Aplikasi')
                         ->icon(Heroicon::OutlinedDevicePhoneMobile)
-                        ->url(fn ($record): string => \App\Filament\Resources\MobileMenuOverrides\MobileMenuOverrideResource::getUrl('edit', ['record' => $record])),
+                        ->url(fn ($record): string => \App\Filament\Resources\FeatureRules\FeatureRuleResource::getUrl('create', ['employee' => $record->getKey()])),
                     Action::make('resetDevice')
                         ->label('Reset Device ID')
                         ->icon(Heroicon::OutlinedArrowPath)

@@ -1,19 +1,19 @@
 <?php
 
-namespace App\Filament\Resources\MobileMenuOverrides\Pages;
+namespace App\Filament\Resources\FeatureRules\Pages;
 
-use App\Filament\Resources\MobileMenuOverrides\MobileMenuOverrideResource;
+use App\Filament\Resources\FeatureRules\FeatureRuleResource;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
-class EditMobileMenuOverride extends EditRecord
+class EditFeatureRule extends EditRecord
 {
-    protected static string $resource = MobileMenuOverrideResource::class;
+    protected static string $resource = FeatureRuleResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-
+            \App\Support\DeletionGuard::deleteAction(),
         ];
     }
 

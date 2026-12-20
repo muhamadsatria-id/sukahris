@@ -23,7 +23,7 @@ class LeaveTable
         return match ($state) {
             ApprovalStatus::Approved => 'success',
             ApprovalStatus::Rejected => 'danger',
-            ApprovalStatus::Cancelled => 'gray',
+            ApprovalStatus::Cancelled, ApprovalStatus::Expired => 'gray',
             default => 'warning',
         };
     }
@@ -100,11 +100,11 @@ class LeaveTable
             });
     }
 
-    public static function cancelAction(): Action
+    public static function cancelAction(string $permission = 'leaves.approve'): Action
     {
         return Action::make('batalkan')
             ->label('Batalkan Persetujuan')->icon(Heroicon::OutlinedArrowUturnLeft)->color('warning')
-            ->visible(fn ($record): bool => $record->status === ApprovalStatus::Approved && (bool) auth()->user()?->can('leaves.approve'))
+            ->visible(fn ($record): bool => $record->status === ApprovalStatus::Approved && (bool) auth()->user()?->can($permission))
             ->modalHeading('Batalkan persetujuan?')
             ->modalDescription('Status berubah menjadi Dibatalkan dan kuota cuti yang sudah terpotong dikembalikan.')
             ->modalSubmitActionLabel('Ya, Batalkan')

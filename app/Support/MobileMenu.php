@@ -13,6 +13,7 @@ class MobileMenu
             'show_late_submission' => 'Absen Susulan',
             'show_leave_permission' => 'Izin & Cuti',
             'show_overtime' => 'Lembur',
+            'show_overtime_attendance' => 'Absen Lembur',
             'show_payslip' => 'Slip Gaji',
             'show_activity_log' => 'Riwayat Aktivitas',
         ];

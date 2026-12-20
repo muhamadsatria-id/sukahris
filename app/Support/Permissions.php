@@ -28,6 +28,34 @@ class Permissions
                 'leaves.delete' => 'Hapus',
                 'leaves.approve' => 'Setujui / Tolak'
             ]],
+            'attendances' => ['label' => 'Absensi', 'permissions' => [
+                'attendances.view' => 'Lihat',
+                'attendances.create' => 'Tambah',
+                'attendances.edit' => 'Ubah',
+                'attendances.delete' => 'Hapus',
+                'attendances.export' => 'Export'
+            ]],
+            'attendance_corrections' => ['label' => 'Absen Susulan', 'permissions' => [
+                'attendance_corrections.view' => 'Lihat',
+                'attendance_corrections.create' => 'Tambah',
+                'attendance_corrections.edit' => 'Ubah',
+                'attendance_corrections.delete' => 'Hapus',
+                'attendance_corrections.approve' => 'Setujui / Tolak'
+            ]],
+            'overtimes' => ['label' => 'Lembur', 'permissions' => [
+                'overtimes.view' => 'Lihat',
+                'overtimes.create' => 'Tambah',
+                'overtimes.edit' => 'Ubah',
+                'overtimes.delete' => 'Hapus',
+                'overtimes.approve' => 'Setujui / Tolak',
+                'overtimes.export' => 'Export'
+            ]],
+            'feature_rules' => ['label' => 'Aturan Fitur Karyawan', 'permissions' => [
+                'feature_rules.view' => 'Lihat',
+                'feature_rules.create' => 'Tambah',
+                'feature_rules.edit' => 'Ubah',
+                'feature_rules.delete' => 'Hapus'
+            ]],
             'approval_rules' => ['label' => 'Aturan Approval', 'permissions' => [
                 'approval_rules.view' => 'Lihat',
                 'approval_rules.create' => 'Tambah',
@@ -123,6 +151,10 @@ class Permissions
             \App\Models\Holiday::class => 'holidays',
             \App\Models\LeaveType::class => 'leave_types',
             \App\Models\Leave::class => 'leaves',
+            \App\Models\Attendance::class => 'attendances',
+            \App\Models\Overtime::class => 'overtimes',
+            \App\Models\AttendanceCorrection::class => 'attendance_corrections',
+            \App\Models\FeatureRule::class => 'feature_rules',
             \App\Models\ApprovalRule::class => 'approval_rules',
             \App\Models\Role::class => 'roles',
             \App\Models\ActivityLog::class => 'activity_logs',

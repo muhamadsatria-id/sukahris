@@ -16,7 +16,7 @@ class ActivityLogger
         'Bank' => 'Bank', 'WorkLocation' => 'Lokasi Kerja', 'WorkShift' => 'Jadwal Kerja', 'WorkShiftDetail' => 'Detail Jadwal',
         'Holiday' => 'Hari Libur', 'LeaveType' => 'Jenis Izin & Cuti', 'Leave' => 'Izin & Cuti', 'Overtime' => 'Lembur',
         'Attendance' => 'Absensi', 'AttendanceCorrection' => 'Absen Susulan', 'Payroll' => 'Penggajian',
-        'ApprovalRule' => 'Aturan Approval', 'Role' => 'Role & Hak Akses', 'ApprovalLog' => 'Approval', 'AppSetting' => 'Pengaturan Aplikasi Mobile',
+        'ApprovalRule' => 'Aturan Approval', 'Role' => 'Role & Hak Akses', 'FeatureRule' => 'Aturan Fitur', 'ApprovalLog' => 'Approval', 'AppSetting' => 'Pengaturan Aplikasi Mobile',
         'PayrollSetting' => 'Pengaturan Penggajian',
     ];
 

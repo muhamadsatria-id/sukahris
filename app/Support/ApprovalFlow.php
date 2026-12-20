@@ -25,7 +25,7 @@ class ApprovalFlow
     ];
 
     /** hak akses "setujui" tiap modul bila belum ada aturan approval */
-    private const PERMISSIONS = ['leave' => 'leaves.approve'];
+    private const PERMISSIONS = ['leave' => 'leaves.approve', 'attendance_correction' => 'attendance_corrections.approve', 'overtime' => 'overtimes.approve'];
 
     public static function module(Model $request): string
     {
@@ -89,6 +89,10 @@ class ApprovalFlow
     {
         if (! $user || (($request->status?->value ?? $request->status) !== 'pending')) {
             return false;
+        }
+
+        if ($request instanceof \App\Models\Overtime && $request->isOngoing()) {
+            return false; // lembur belum selesai
         }
 
         if ($user->can('approval_rules.override')) {

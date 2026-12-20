@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('hris:accrue-leave')->dailyAt('00:10');
+Schedule::command('hris:mark-absent')->dailyAt('00:30');
+Schedule::command('hris:expire-overtime')->dailyAt('00:40');

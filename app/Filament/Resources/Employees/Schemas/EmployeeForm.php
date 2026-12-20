@@ -69,7 +69,7 @@ class EmployeeForm
             Toggle::make('is_approver')->label('Status Approver')->inline(false)
                 ->helperText('Jika aktif, menu Approval Inbox muncul di aplikasi HP.'),
             Section::make('Perangkat Mobile')
-                ->description('Terisi otomatis saat karyawan login pertama di HP. Gunakan "Reset Device ID" di daftar karyawan jika ganti HP. Pengecualian menu mobile diatur di menu Pengaturan > Pengecualian Menu Mobile.')
+                ->description('Terisi otomatis saat karyawan login pertama di HP. Gunakan "Reset Device ID" di daftar karyawan jika ganti HP. Fitur aplikasi per karyawan diatur di menu Pengaturan > Aturan Fitur Karyawan.')
                 ->visibleOn('edit')->columns(2)->columnSpanFull()->schema([
                     TextInput::make('device_id')->label('Device ID')->disabled()->dehydrated(false)->placeholder('Belum terdaftar'),
                     TextInput::make('fcm_token')->label('FCM Token')->disabled()->dehydrated(false)->placeholder('Belum terdaftar'),

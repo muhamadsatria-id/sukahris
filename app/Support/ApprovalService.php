@@ -51,6 +51,10 @@ class ApprovalService
                 $previous = $request->status;
                 $request->forceFill(['status' => $status, 'processed_at' => now()])->save();
 
+                if ($request instanceof \App\Models\AttendanceCorrection && $status === ApprovalStatus::Approved) {
+                    AttendanceCalculator::applyCorrection($request);
+                }
+
                 if ($request instanceof Leave && $status === ApprovalStatus::Approved && $previous !== ApprovalStatus::Approved
                     && $request->leaveType?->deduct_annual_quota) {
                     $days = (float) $request->total_days;

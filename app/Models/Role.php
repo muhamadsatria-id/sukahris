@@ -15,6 +15,10 @@ class Role extends Model
         'umum' => ['panel.access', 'calendar.view'],
         'employees' => ['employees.view', 'employees.create', 'employees.edit', 'employees.delete', 'employees.import', 'employees.export', 'employees.reset_device'],
         'leaves' => ['leaves.view', 'leaves.create', 'leaves.edit', 'leaves.delete', 'leaves.approve'],
+        'attendances' => ['attendances.view', 'attendances.create', 'attendances.edit', 'attendances.delete', 'attendances.export'],
+        'attendance_corrections' => ['attendance_corrections.view', 'attendance_corrections.create', 'attendance_corrections.edit', 'attendance_corrections.delete', 'attendance_corrections.approve'],
+        'overtimes' => ['overtimes.view', 'overtimes.create', 'overtimes.edit', 'overtimes.delete', 'overtimes.approve', 'overtimes.export'],
+        'feature_rules' => ['feature_rules.view', 'feature_rules.create', 'feature_rules.edit', 'feature_rules.delete'],
         'approval_rules' => ['approval_rules.view', 'approval_rules.create', 'approval_rules.edit', 'approval_rules.delete', 'approval_rules.override'],
         'departments' => ['departments.view', 'departments.create', 'departments.edit', 'departments.delete'],
         'positions' => ['positions.view', 'positions.create', 'positions.edit', 'positions.delete'],
@@ -29,7 +33,7 @@ class Role extends Model
         'settings' => ['settings.manage'],
     ];
 
-    protected $appends = ['perm_umum', 'perm_employees', 'perm_leaves', 'perm_approval_rules', 'perm_departments', 'perm_positions', 'perm_employment_statuses', 'perm_banks', 'perm_work_locations', 'perm_work_shifts', 'perm_holidays', 'perm_leave_types', 'perm_roles', 'perm_activity_logs', 'perm_settings'];
+    protected $appends = ['perm_umum', 'perm_employees', 'perm_leaves', 'perm_attendances', 'perm_attendance_corrections', 'perm_overtimes', 'perm_feature_rules', 'perm_approval_rules', 'perm_departments', 'perm_positions', 'perm_employment_statuses', 'perm_banks', 'perm_work_locations', 'perm_work_shifts', 'perm_holidays', 'perm_leave_types', 'perm_roles', 'perm_activity_logs', 'perm_settings'];
 
     protected function casts(): array
     {
@@ -100,6 +104,46 @@ class Role extends Model
     public function setPermLeavesAttribute(mixed $value): void
     {
         $this->setGroupPermissions('leaves', (array) $value);
+    }
+
+    public function getPermAttendancesAttribute(): array
+    {
+        return $this->groupPermissions('attendances');
+    }
+
+    public function setPermAttendancesAttribute(mixed $value): void
+    {
+        $this->setGroupPermissions('attendances', (array) $value);
+    }
+
+    public function getPermAttendanceCorrectionsAttribute(): array
+    {
+        return $this->groupPermissions('attendance_corrections');
+    }
+
+    public function setPermAttendanceCorrectionsAttribute(mixed $value): void
+    {
+        $this->setGroupPermissions('attendance_corrections', (array) $value);
+    }
+
+    public function getPermOvertimesAttribute(): array
+    {
+        return $this->groupPermissions('overtimes');
+    }
+
+    public function setPermOvertimesAttribute(mixed $value): void
+    {
+        $this->setGroupPermissions('overtimes', (array) $value);
+    }
+
+    public function getPermFeatureRulesAttribute(): array
+    {
+        return $this->groupPermissions('feature_rules');
+    }
+
+    public function setPermFeatureRulesAttribute(mixed $value): void
+    {
+        $this->setGroupPermissions('feature_rules', (array) $value);
     }
 
     public function getPermApprovalRulesAttribute(): array

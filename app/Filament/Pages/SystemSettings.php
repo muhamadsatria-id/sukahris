@@ -48,15 +48,16 @@ class SystemSettings extends Page
         'attendance' => ['gps_min_accuracy_meters' => 50, 'face_match_threshold' => 0.6, 'max_face_attempts' => 3, 'early_checkin_minutes' => 60, 'selfie_required' => true, 'force_single_device' => true],
         'integration' => ['holiday_api_provider' => 'upset', 'holiday_api_url' => 'https://tanggalmerah.upset.dev/api', 'glianalabs_api_key' => '', 'geocoding_provider' => 'nominatim', 'google_maps_api_key' => '', 'firebase_project_id' => '', 'firebase_service_account' => '', 'whatsapp_gateway_url' => '', 'whatsapp_gateway_token' => ''],
         'notification' => ['notify_email' => false, 'notify_push' => true, 'notify_whatsapp' => false, 'reminder_checkin' => true, 'reminder_minutes_before' => 15, 'mail_host' => '', 'mail_port' => 587, 'mail_encryption' => 'tls', 'mail_username' => '', 'mail_password' => '', 'mail_from_address' => '', 'mail_from_name' => ''],
+        'overtime' => ['overtime_require_pre_approval' => false, 'overtime_approval_deadline_days' => 7, 'overtime_min_minutes' => 30],
         'leave' => ['annual_leave_mode' => 'disabled', 'annual_leave_days' => 12, 'annual_leave_carry_over' => false, 'annual_leave_carry_max' => 5],
         'security' => ['password_min_length' => 8, 'max_login_attempts' => 5, 'lockout_minutes' => 15, 'activity_log_retention_days' => 365],
     ];
 
     private const SECRETS = ['google_maps_api_key', 'firebase_service_account', 'whatsapp_gateway_token', 'glianalabs_api_key', 'mail_password'];
 
-    private const BOOLS = ['selfie_required', 'force_single_device', 'notify_email', 'notify_push', 'notify_whatsapp', 'reminder_checkin', 'annual_leave_carry_over'];
+    private const BOOLS = ['selfie_required', 'force_single_device', 'notify_email', 'notify_push', 'notify_whatsapp', 'reminder_checkin', 'annual_leave_carry_over', 'overtime_require_pre_approval'];
 
-    private const MOBILE_KEYS = ['show_attendance', 'show_auto_attendance', 'show_late_submission', 'show_leave_permission', 'show_overtime', 'show_payslip', 'show_activity_log',
+    private const MOBILE_KEYS = ['show_attendance', 'show_auto_attendance', 'show_late_submission', 'show_leave_permission', 'show_overtime', 'show_payslip', 'show_activity_log', 'show_overtime_attendance',
         'require_face_recognition', 'block_mock_location', 'max_days_late_submission', 'max_days_overtime_submission', 'min_android_version', 'min_ios_version', 'maintenance_mode'];
 
     private const PAYROLL_KEYS = ['overtime_rate_type', 'overtime_rate_amount', 'late_deduction_type', 'late_deduction_amount', 'absent_deduction_amount', 'work_days_per_month', 'work_hours_per_day'];
@@ -111,7 +112,7 @@ class SystemSettings extends Page
                     ]),
                 ]),
                 Tab::make('Aplikasi Mobile')->icon(Heroicon::OutlinedDevicePhoneMobile)->schema([
-                    Section::make('Menu yang Ditampilkan')->description('Berlaku untuk semua karyawan. Pengecualian per karyawan diatur di menu "Pengecualian Menu Mobile".')->columns(3)->columnSpanFull()->schema(
+                    Section::make('Menu yang Ditampilkan')->description('Berlaku untuk semua karyawan. Aturan per divisi / karyawan diatur di menu "Aturan Fitur Karyawan".')->columns(3)->columnSpanFull()->schema(
                         collect(MobileMenu::options())->map(fn (string $label, string $key) => Toggle::make("mobile.{$key}")->label($label)->inline(false))->values()->all()
                     ),
                     Section::make('Keamanan & Versi')->columns(2)->columnSpanFull()->schema([
@@ -122,6 +123,17 @@ class SystemSettings extends Page
                         TextInput::make('mobile.max_days_overtime_submission')->label('Maks. Hari Pengajuan Lembur')->numeric()->minValue(0),
                         TextInput::make('mobile.min_android_version')->label('Versi Minimal Android')->placeholder('1.0.0'),
                         TextInput::make('mobile.min_ios_version')->label('Versi Minimal iOS')->placeholder('1.0.0'),
+                    ]),
+                ]),
+                Tab::make('Lembur')->icon(Heroicon::OutlinedMoon)->schema([
+                    Section::make('Aturan Lembur')->columns(2)->columnSpanFull()->schema([
+                        Toggle::make('overtime.overtime_require_pre_approval')->label('Lembur wajib disetujui sebelum dimulai')->inline(false)
+                            ->helperText('Nonaktif (disarankan): karyawan langsung absen lembur, atasan menyetujui menyusul, jadi lembur tidak tertunda bila approver sedang tidak membuka aplikasi.')
+                            ->columnSpanFull(),
+                        TextInput::make('overtime.overtime_approval_deadline_days')->label('Batas Persetujuan Susulan')->numeric()->minValue(1)->suffix('hari')
+                            ->helperText('Pengajuan yang belum diproses setelah batas ini menjadi "Kedaluwarsa" (admin dapat membukanya kembali).'),
+                        TextInput::make('overtime.overtime_min_minutes')->label('Durasi Lembur Minimal')->numeric()->minValue(0)->suffix('menit')
+                            ->helperText('Lembur yang lebih singkat dari ini tidak dihitung.'),
                     ]),
                 ]),
                 Tab::make('Cuti')->icon(Heroicon::OutlinedCalendarDays)->schema([
